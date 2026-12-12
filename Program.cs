@@ -18,7 +18,7 @@ try
     Console.Write(@$"
       BrickGame
       {calculateIndex(0)}Snake Game
-      {calculateIndex(1)}Game of Lifef
+      {calculateIndex(1)}Game of Life 
       {calculateIndex(2)}Quit
       ");
     if (Console.KeyAvailable)
@@ -27,12 +27,12 @@ try
     {
       case ConsoleKey.UpArrow:
         _key = ConsoleKey.None;
-        if (index >= 0) index--;
+        if (index > 0) index--;
         else index = 0;
         break;
       case ConsoleKey.DownArrow:
         _key = ConsoleKey.None;
-        if (index <= totalGames) index++;
+        if (index < totalGames) index++;
         else index = totalGames;
         break;
       case ConsoleKey.Enter:
@@ -45,7 +45,7 @@ try
 }
 catch (Exception ex)
 {
-  Console.Write(ex.Message);
+  Console.Write(ex);
   Console.ReadKey(true);
 }
 finally
