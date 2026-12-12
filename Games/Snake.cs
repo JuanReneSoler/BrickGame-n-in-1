@@ -20,6 +20,7 @@ public class Snake
       Block.Create(x-3,y,'0'),
     };
     var fruit = Block.Create(Random.Shared.Next(0, width), Random.Shared.Next(0, height), '@');
+    var sleep = 100;
     Console.CursorVisible = false;
     try
     {
@@ -37,28 +38,25 @@ public class Snake
         //
         snake = _key switch
         {
-          ConsoleKey.UpArrow => Up(snake)
+          ConsoleKey.UpArrow or ConsoleKey.K => Up(snake)
           ,
-          ConsoleKey.DownArrow => Down(snake)
+          ConsoleKey.DownArrow or ConsoleKey.J => Down(snake)
           ,
-          ConsoleKey.RightArrow => Rigth(snake)
+          ConsoleKey.RightArrow or ConsoleKey.L => Rigth(snake)
           ,
-          ConsoleKey.LeftArrow => Left(snake)
+          ConsoleKey.LeftArrow or ConsoleKey.H => Left(snake)
           ,
-          ConsoleKey.H => Rigth(snake)
-          ,
-          ConsoleKey.J => Down(snake)
-          ,
-          ConsoleKey.K => Up(snake)
-          ,
-          ConsoleKey.L => Left(snake)
-          ,
-          ConsoleKey.Q => snake
+          ConsoleKey.Q => stop()
           ,
           ConsoleKey.Enter => snake
           ,
           _ => snake
         };
+        Block[] stop()
+        {
+          _isRunning = false;
+          return snake;
+        }
         //haciendo que snake cresca y la se genere una nueva fruta.
         if (snake[0].I == fruit.I && snake[0].J == fruit.J)
         {
@@ -66,15 +64,19 @@ public class Snake
           fruit = Block.Create(Random.Shared.Next(0, width), Random.Shared.Next(0, height), '@');
         }
         _matrix = _newMatrix;
-        Thread.Sleep(100);
+        Thread.Sleep(sleep);
       }
     }
-    catch (Exception ex) { Console.WriteLine(ex.Message); }
+    catch (Exception ex)
+    {
+      Console.WriteLine(ex.Message);
+      Console.ReadKey(true);
+    }
     finally
     {
       //de limpia la consola ala terminar
       Console.CursorVisible = true;
-      //Console.Clear();
+      Console.Clear();
     }
   }
 
