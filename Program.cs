@@ -25,17 +25,17 @@ try
       _key = Console.ReadKey(true).Key;
     switch (_key)
     {
-      case ConsoleKey.UpArrow:
+      case ConsoleKey.UpArrow or ConsoleKey.K:
         _key = ConsoleKey.None;
         if (index > 0) index--;
         else index = 0;
         break;
-      case ConsoleKey.DownArrow:
+      case ConsoleKey.DownArrow or ConsoleKey.J:
         _key = ConsoleKey.None;
         if (index < totalGames) index++;
         else index = totalGames;
         break;
-      case ConsoleKey.Enter:
+      case ConsoleKey.Enter or ConsoleKey.Spacebar:
         _key = ConsoleKey.None;
         games[index]();
         break;
