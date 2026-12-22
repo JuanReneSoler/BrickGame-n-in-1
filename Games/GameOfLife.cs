@@ -18,7 +18,7 @@ class GameOfLife
         if (Console.KeyAvailable)
           _key = Console.ReadKey(true).Key;
         _grid = RecalculateGrid(_grid);
-        Thread.Sleep(300);
+        Thread.Sleep(200);
       }
     }
     catch (Exception ex)
