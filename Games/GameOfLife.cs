@@ -18,7 +18,7 @@ class GameOfLife
         if (Console.KeyAvailable)
           _key = Console.ReadKey(true).Key;
         _grid = RecalculateGrid(_grid);
-        Thread.Sleep(250);
+        Thread.Sleep(300);
       }
     }
     catch (Exception ex)
@@ -33,71 +33,59 @@ class GameOfLife
     }
 
     //
-    char[,] RecalculateGrid(char[,] grid)
+    bool[,] RecalculateGrid(bool[,] grid)
     {
       var newGrid = CreateGrid();
-      for (var j = 1; j < _height - 1; j++)
-        for (var i = 1; i < _width - 1; i++)
+      for (var j = 0; j < _height; j++)
+        for (var i = 0; i < _width; i++)
         {
-          var _isAlive = grid[i, j] == '#';
-          newGrid[i, j] = (i, j) switch
+          try
           {
-            //esquina superiro izquierda
-            (1, 1) => neigbordsCalc(_isAlive, [grid[i + 1, j], grid[i, j + 1], grid[i + 1, j + 1]]),
-            //border superior 
-            (var x, 1) when x > 1 && x < _width - 1 => neigbordsCalc(_isAlive, [grid[i - 1, j], grid[i + 1, j], grid[i - 1, j + 1], grid[i, j + 1], grid[i + 1, j + 1]]),
-            //esquina superiro derecha
-            (var x, 1) when x == _width - 1 => neigbordsCalc(_isAlive, [grid[i - 1, j], grid[i - 1, j + 1], grid[i, j + 1]]),
-            //borde izquierdo
-            (1, var y) when y > 1 && y < _height - 1 => neigbordsCalc(_isAlive, [grid[i, j - 1], grid[i + 1, j - 1], grid[i + 1, j], grid[i, j + 1], grid[i + 1, j + 1]]),
-            //centro
-            (var x, var y) when x > 1 && x < _width - 1 && y > 1 && y < _height - 1 => neigbordsCalc(_isAlive, [grid[i - 1, j - 1], grid[i, j - 1], grid[i + 1, j - 1], grid[i - 1, j], grid[i + 1, j], grid[i - 1, j + 1], grid[i, j + 1], grid[i + 1, j + 1]]),
-            //borde derecho
-            (var x, var y) when x == _width - 1 && y > 1 && y < _height - 1 => neigbordsCalc(_isAlive, [grid[i - 1, j - 1], grid[i, j - 1], grid[i - 1, j], grid[i - 1, j + 1], grid[i, j + 1]]),
-            //esquina inferior izquierda
-            (0, var y) when j == _height - 1 => neigbordsCalc(_isAlive, [grid[i, j - 1], grid[i + 1, j - 1], grid[i + 1, j]]),
-            //borde infiror
-            (var x, var y) when x > 1 && x < _width - 1 && y == _height - 1 => neigbordsCalc(_isAlive, [grid[i - 1, j - 1], grid[i, j - 1], grid[i + 1, j - 1], grid[i - 1, j], grid[i + 1, j]]),
-            //esquina inferior derecho
-            (var x, var y) when x == _width - 1 && y == _height - 1 => neigbordsCalc(_isAlive, [grid[i - 1, j - 1], grid[i, j - 1], grid[i - 1, j]]),
-            _ => ' '
+            newGrid[i, j] = neigbordsCalc(grid[i, j], [
+                grid[i-1,j-1],grid[i,j-1],grid[i+1,j-1],
+                grid[i-1,j], grid[i+1,j],
+                grid[i-1,j+1],grid[i,j+1],grid[i+1,j+1]
+            ]);
           }
-    ;
+          catch
+          {
+            newGrid[i, j] = grid[i, j];
+          }
         }
       return newGrid;
     }
 
     //
-    char neigbordsCalc(bool isAlive, params char[] neigbords)
+    bool neigbordsCalc(bool isAlive, params bool[] neigbords)
     {
-      var _neigbordsCalc = neigbords.Count(x => x == '#');
+      var _neigbordsCalc = neigbords.Count(x => x);
       return (isAlive, _neigbordsCalc) switch
       {
-        (_, 3) => '#',
-        (true, 2) => '#',
-        _ => ' ',
+        (true, 2 or 3) => true,
+        (false, 3) => true,
+        _ => false,
       };
     }
     //
-    string GridToString(char[,] grid)
+    string GridToString(bool[,] grid)
     {
       var strBuilder = new StringBuilder();
       for (var j = 0; j < _height; j++)
       {
         for (var i = 0; i < _width; i++)
-          strBuilder.Append(grid[i, j]);
+          strBuilder.Append(grid[i, j] ? '#' : ' ');
         strBuilder.AppendLine();
       }
       return strBuilder.ToString();
     }
 
     //
-    char[,] CreateGrid()
+    bool[,] CreateGrid()
     {
-      var grid = new char[_width, _height];
+      var grid = new bool[_width, _height];
       for (var j = 0; j < _height; j++)
         for (var i = 0; i < _width; i++)
-          grid[i, j] = (i + j) % 2 == 0 ? '#' : ' ';
+          grid[i, j] = Random.Shared.Next(100) < 30;
       return grid;
     }
   }
